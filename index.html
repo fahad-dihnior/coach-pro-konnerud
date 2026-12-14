@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html lang="no">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>COACH PRO – KONNERUD IL</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#f1f5f2;color:#17251d;font-family:Arial,sans-serif}
+
+header{background:#123d29;color:white;padding:25px 18px;text-align:center}
+
+header h1{margin:0;font-size:27px}
+
+header p{margin:7px 0 0;color:#d5eadb}
+
+nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:white}
+
+nav button{border:0;border-radius:9px;padding:12px;background:#e5eee8;font-weight:bold;white-space:nowrap}
+
+nav button.active{background:#17633b;color:white}
+
+main{max-width:850px;margin:auto;padding:16px}
+
+.panel{background:white;padding:18px;border-radius:14px;margin-bottom:15px;box-shadow:0 2px 9px #0000000c}
+
+h2{margin-top:0;color:#17472e}
+
+button{cursor:pointer}
+
+.action{background:#17633b;color:white;border:0;padding:12px 16px;border-radius:9px;font-weight:bold}
+
+input,select{padding:12px;border:1px solid #ccd8cf;border-radius:8px;width:100%;margin:6px 0 12px;font-size:16px}
+
+.player{padding:12px;border-bottom:1px solid #e5eee8;display:flex;justify-content:space-between;gap:10px}
+
+.pitch{background:#267849;border:4px solid white;border-radius:12px;padding:18px 8px;color:white;text-align:center}
+
+.line{display:flex;justify-content:space-around;gap:4px;margin:18px 0}
+
+.position{background:white;color:#17472e;border-radius:50%;width:43px;height:43px;display:grid;place-items:center;font-weight:bold;font-size:12px}
+
+.small{font-size:13px;color:#66756b}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>⚽ COACH PRO</h1>
+
+<p>KONNERUD IL · LAGLEDELSE</p>
+
+</header>
+
+<nav>
+
+<button class="active" onclick="show('home',this)">Hjem</button>
+
+<button onclick="show('players',this)">Spillere</button>
+
+<button onclick="show('team',this)">Lagoppstilling</button>
+
+<button onclick="show('calendar',this)">Kamper og trening</button>
+
+</nav>
+
+<main>
+
+<section id="home" class="page">
+
+<div class="panel">
+
+<h2>Velkommen til COACH PRO!</h2>
+
+<p>Her samler vi laget på ett sted.</p>
+
+<p><b>Klubb:</b> Konnerud IL</p>
+
+<p><b>Spillform:</b> 11-erfotball</p>
+
+<p><b>Standardformasjon:</b> 4-3-3</p>
+
+</div>
+
+<div class="panel">
+
+<h2>Trenerens oversikt</h2>
+
+<p>Spillere i testlisten: <b id="count">0</b></p>
+
+<p class="small">Dette er en første testversjon. Informasjonen lagres ikke i en felles database ennå.</p>
+
+</div>
+
+</section>
+
+<section id="players" class="page" hidden>
+
+<div class="panel">
+
+<h2>Spillerstall</h2>
+
+<label>Spillernavn</label>
+
+<input id="playerName" placeholder="Skriv testnavn">
+
+<label>Draktnummer</label>
+
+<input id="playerNumber" type="number" placeholder="F.eks. 10">
+
+<label>Posisjon</label>
+
+<select id="playerPosition">
+
+<option>Keeper</option><option>Forsvar</option><option>Midtbane</option><option>Angrep</option>
+
+</select>
+
+<button class="action" onclick="addPlayer()">Legg til testspiller</button>
+
+</div>
+
+<div class="panel">
+
+<h2>Spillerliste</h2>
+
+<div id="playerList"><p class="small">Ingen spillere lagt til ennå.</p></div>
+
+</div>
+
+</section>
+
+<section id="team" class="page" hidden>
+
+<div class="panel">
+
+<h2>Lagoppstilling</h2>
+
+<p>Formasjon</p>
+
+<select id="formation" onchange="drawPitch()">
+
+<option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option>
+
+</select>
+
+<div class="pitch">
+
+<div>ANGREP</div>
+
+<div class="line"><span class="position">V</span><span class="position">S</span><span class="position">H</span></div>
+
+<div class="line"><span class="position">M</span><span class="position">M</span><span class="position">M</span></div>
+
+<div class="line"><span class="position">VB</span><span class="position">MS</span><span class="position">MS</span><span class="position">HB</span></div>
+
+<div class="line"><span class="position">K</span></div>
+
+<div>KEEPER</div>
+
+</div>
+
+<p class="small">Dette er en enkel taktikkvisning. Spillerne kan plasseres på banen i en senere versjon.</p>
+
+</div>
+
+</section>
+
+<section id="calendar" class="page" hidden>
+
+<div class="panel">
+
+<h2>Kamper og treninger</h2>
+
+<label>Aktivitet</label>
+
+<select id="eventType"><option>Trening</option><option>Kamp</option><option>Møte</option></select>
+
+<label>Dato</label>
+
+<input id="eventDate" type="date">
+
+<label>Beskrivelse</label>
+
+<input id="eventName" placeholder="F.eks. Trening på Konnerud">
+
+<button class="action" onclick="addEvent()">Legg til aktivitet</button>
+
+</div>
+
+<div class="panel">
+
+<h2>Aktivitetsliste</h2>
+
+<div id="eventList"><p class="small">Ingen aktiviteter lagt til.</p></div>
+
+</div>
+
+</section>
+
+</main>
+
+<script>
+
+let players=[];
+
+let events=[];
+
+function show(id,button){
+
+document.querySelectorAll('.page').forEach(p=>p.hidden=true);
+
+document.getElementById(id).hidden=false;
+
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+
+button.classList.add('active');
+
+}
+
+function addPlayer(){
+
+let name=document.getElementById('playerName').value.trim();
+
+let number=document.getElementById('playerNumber').value;
+
+let position=document.getElementById('playerPosition').value;
+
+if(!name){alert('Skriv inn et testnavn først.');return;}
+
+players.push({name,number,position});
+
+document.getElementById('playerName').value='';
+
+document.getElementById('playerNumber').value='';
+
+renderPlayers();
+
+}
+
+function renderPlayers(){
+
+document.getElementById('count').textContent=players.length;
+
+document.getElementById('playerList').innerHTML=players.map((p,i)=>
+
+`<div class="player"><span><b>${escapeText(p.name)}</b><br><span class="small">${escapeText(p.position)} · #${escapeText(p.number||'-')}</span></span><button onclick="removePlayer(${i})">Fjern</button></div>`
+
+).join('')||'<p class="small">Ingen spillere lagt til ennå.</p>';
+
+}
+
+function removePlayer(i){players.splice(i,1);renderPlayers();}
+
+function addEvent(){
+
+let type=document.getElementById('eventType').value;
+
+let date=document.getElementById('eventDate').value;
+
+let name=document.getElementById('eventName').value.trim();
+
+if(!date||!name){alert('Fyll inn dato og beskrivelse.');return;}
+
+events.push({type,date,name});
+
+events.sort((a,b)=>a.date.localeCompare(b.date));
+
+document.getElementById('eventName').value='';
+
+renderEvents();
+
+}
+
+function renderEvents(){
+
+document.getElementById('eventList').innerHTML=events.map(e=>
+
+`<div class="player"><span><b>${escapeText(e.type)}</b><br>${escapeText(e.name)}</span><span>${escapeText(e.date)}</span></div>`
+
+).join('')||'<p class="small">Ingen aktiviteter lagt til.</p>';
+
+}
+
+function escapeText(s){
+
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+}
+
+function drawPitch(){}
+
+</script>
+
+</body>
+
+</html>
+
